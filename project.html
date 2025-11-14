@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mini E-Commerce Portal (Single HTML)</title>
+<style>
+  :root{--accent:#2978b5;--muted:#666;--bg:#f7f9fc}
+  body{font-family:Inter,Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:#111}
+  header{background:#fff;border-bottom:1px solid #e3e7ea;position:sticky;top:0;z-index:10}
+  .container{max-width:1100px;margin:18px auto;padding:0 18px}
+  .navbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+  .brand{font-weight:700;color:var(--accent)}
+  nav ul{display:flex;gap:12px;margin:0;padding:0;list-style:none}
+  nav a{color:#222;text-decoration:none;padding:8px 12px;border-radius:8px}
+  nav a.active, nav a:hover{background:rgba(41,120,181,0.12);color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+  .card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(16,24,40,0.06)}
+  .hero{display:flex;gap:18px;align-items:center}
+  .search{flex:1;display:flex;gap:8px}
+  input[type="search"],input[type="text"],input[type="email"],input[type="password"],textarea,select{width:100%;padding:9px;border:1px solid #d7dde3;border-radius:8px;outline:none}
+  label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  button{background:var(--accent);border:none;color:#fff;padding:9px 12px;border-radius:8px;cursor:pointer}
+  button.secondary{background:#fff;color:var(--accent);border:1px solid #d7dde3}
+  .product{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px dashed #eef2f5}
+  .product img{width:74px;height:74px;object-fit:cover;border-radius:8px}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .alert{padding:8px;border-radius:8px;background:#e6f3ff;color:#064f7b}
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{padding:8px;text-align:left;border-bottom:1px solid #f0f2f4}
+  footer{padding:18px 0;color:var(--muted);text-align:center}
+  @media (max-width:880px){
+    .grid{grid-template-columns:1fr; padding-bottom:30px}
+    nav ul{flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container navbar">
+    <div style="display:flex;gap:18px;align-items:center">
+      <div class="brand">MyShop</div>
+      <nav>
+        <ul id="menu">
+          <li><a href="#home" data-section="home" class="active">Home</a></li>
+          <li><a href="#products" data-section="products">Products</a></li>
+          <li><a href="#orders" data-section="orders">Orders</a></li>
+          <li><a href="#wishlist" data-section="wishlist">Wishlist</a></li>
+          <li><a href="#reviews" data-section="reviews">Reviews</a></li>
+          <li><a href="#support" data-section="support">Customer Care</a></li>
+          <li><a href="#about" data-section="about">About Us</a></li>
+          <li><a href="#contact" data-section="contact">Contact Us</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <div id="greeting" class="muted small">Not signed in</div>
+      <button id="btn-login">Login</button>
+      <button id="btn-register" class="secondary">Register</button>
+    </div>
+  </div>
+</header>
+
+<main class="container" id="main">
+  <!-- Sections are shown/hidden as SPA -->
+  <section id="home" class="card" data-section>
+    <div class="hero">
+      <div style="flex:1">
+        <h2>Welcome to MyShop</h2>
+        <p class="muted">A compact E-Commerce portal demo — registration, login, orders, wishlist, reviews, and support — all in one HTML file.</p>
+        <div style="display:flex;gap:12px;margin-top:12px">
+          <button onclick="showSection('products')">Shop Products</button>
+          <button class="secondary" onclick="showSection('reviews')">See Reviews</button>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="card">
+          <h3>Quick Info</h3>
+          <p class="small">• Register and login to add to wishlist or place orders.<br>• All data stored locally in your browser.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="products" class="card" data-section style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Products</h3>
+      <div class="small muted">Demo items below — try adding to wishlist or ordering</div>
+    </div>
+    <div id="productsList" style="margin-top:14px"></div>
+  </section>
+
+  <section id="orders" class="card" data-section style="display:none">
+    <h3>Your Orders</h3>
+    <div id="ordersContainer" style="margin-top:12px"></div>
+  </section>
+
+  <section id="wishlist" class="card" data-section style="display:none">
+    <h3>Your Wishlist</h3>
+    <div id="wishlistContainer" style="margin-top:12px"></div>
+  </section>
+
+  <section id="reviews" class="card" data-section style="display:none">
+    <h3>Comments & Reviews</h3>
+    <div style="display:flex;gap:12px">
+      <div style="flex:1">
+        <label for="reviewText">Write a review</label>
+        <textarea id="reviewText" rows="3" placeholder="Share your experience"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <select id="rating">
+            <option value="5">★★★★★ (5)</option>
+            <option value="4">★★★★ (4)</option>
+            <option value="3">★★★ (3)</option>
+            <option value="2">★★ (2)</option>
+            <option value="1">★ (1)</option>
+          </select>
+          <button id="submitReview">Submit Review</button>
+        </div>
+      </div>
+      <div style="width:320px">
+        <div class="card">
+          <h4>Top reviews</h4>
+          <div id="reviewsList" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="support" class="card" data-section style="display:none">
+    <h3>Customer Care & Reporting</h3>
+    <p class="muted">Use this form to contact support or report issues.</p>
+    <form id="supportForm" style="margin-top:12px">
+      <label for="issueType">Issue Type</label>
+      <select id="issueType"><option>Order Issue</option><option>Payment</option><option>Product</option><option>Other</option></select>
+
+      <label for="issueDesc" style="margin-top:8px">Describe the issue</label>
+      <textarea id="issueDesc" rows="4" placeholder="Describe your issue in detail"></textarea>
+
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button>Submit Ticket</button>
+        <button type="button" class="secondary" onclick="showSection('contact')">Contact Page</button>
+      </div>
+      <div id="supportMsg" style="margin-top:8px"></div>
+    </form>
+  </section>
+
+  <section id="about" class="card" data-section style="display:none">
+    <h3>About Us</h3>
+    <p class="muted">This is a student assignment demo implementing an e-commerce portal features in a single HTML file.</p>
+  </section>
+
+  <section id="contact" class="card" data-section style="display:none">
+    <h3>Contact Us</h3>
+    <form id="contactForm" style="margin-top:12px">
+      <label for="cname">Name</label>
+      <input id="cname" type="text" placeholder="Your name" required />
+      <label for="cemail" style="margin-top:8px">Email</label>
+      <input id="cemail" type="email" placeholder="you@example.com" required />
+      <label for="cmsg" style="margin-top:8px">Message</label>
+      <textarea id="cmsg" rows="4" placeholder="Your message"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button>Send Message</button>
+      </div>
+      <div id="contactMsg" style="margin-top:8px"></div>
+    </form>
+  </section>
+
+  <!-- Hidden modal / panel for Login & Register -->
+  <div id="authModal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.5);align-items:center;justify-content:center;padding:18px;z-index:50">
+    <div style="width:100%;max-width:760px">
+      <div class="card" style="display:flex;gap:12px">
+        <div style="flex:1">
+          <h3 id="authTitle">Login</h3>
+          <form id="loginForm" style="display:block">
+            <label for="loginEmail">Email</label>
+            <input id="loginEmail" type="email" placeholder="email@example.com" required>
+            <label for="loginPassword" style="margin-top:8px">Password</label>
+            <input id="loginPassword" type="password" placeholder="password" required>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button type="submit">Login</button>
+              <button type="button" class="secondary" onclick="toggleAuth('register')">Create account</button>
+              <button type="button" class="secondary" onclick="closeAuth()">Close</button>
+            </div>
+            <div id="loginMsg" style="margin-top:8px"></div>
+          </form>
+
+          <form id="registerForm" style="display:none">
+            <label for="regName">Full name</label>
+            <input id="regName" type="text" placeholder="Your full name" required>
+            <label for="regEmail" style="margin-top:8px">Email</label>
+            <input id="regEmail" type="email" placeholder="email@example.com" required>
+            <label for="regPassword" style="margin-top:8px">Password (min 6)</label>
+            <input id="regPassword" type="password" placeholder="password" minlength="6" required>
+            <label for="regConfirm" style="margin-top:8px">Confirm password</label>
+            <input id="regConfirm" type="password" placeholder="confirm password" required>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button type="submit">Register</button>
+              <button type="button" class="secondary" onclick="toggleAuth('login')">Already have account</button>
+              <button type="button" class="secondary" onclick="closeAuth()">Close</button>
+            </div>
+            <div id="regMsg" style="margin-top:8px"></div>
+          </form>
+        </div>
+
+        <div style="width:320px">
+          <div class="card">
+            <h4>Why create an account?</h4>
+            <ul style="margin:0 0 0 18px;padding:0">
+              <li class="small muted">Save wishlist & orders</li>
+              <li class="small muted">Write reviews</li>
+              <li class="small muted">Faster checkout</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="container small muted">Assignment 3 — E-Commerce Portal demo • Data stored locally in your browser</div>
+</footer>
+
+<script>
+/* ---------- Simple in-browser "backend" ---------- */
+const SAMPLE_PRODUCTS = [
+  { id: 'p1', title: 'Wireless Headphones', price: 1499, img: 'https://picsum.photos/seed/p1/200/200' },
+  { id: 'p2', title: 'Smartphone X', price: 19999, img: 'https://picsum.photos/seed/p2/200/200' },
+  { id: 'p3', title: 'Gaming Mouse', price: 799, img: 'https://picsum.photos/seed/p3/200/200' },
+  { id: 'p4', title: '4K Monitor', price: 25999, img: 'https://picsum.photos/seed/p4/200/200' },
+  { id: 'p5', title: 'Bluetooth Speaker', price: 2499, img: 'https://picsum.photos/seed/p5/200/200' }
+];
+
+function _ls(key, val){
+  if(typeof val==='undefined') {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } else {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+}
+
+/* Persisted keys: users, sessions, wishlistByUser, ordersByUser, reviews */
+if(!_ls('users')) _ls('users', {}); // { email: {name, email, passwordHash} }
+if(!_ls('session')) _ls('session', { user: null });
+if(!_ls('wishlist')) _ls('wishlist', {}); // { email: [productId,...] }
+if(!_ls('orders')) _ls('orders', {}); // { email: [ {id, items, date, status, total} ] }
+if(!_ls('reviews')) _ls('reviews', []); // [ {author, text, rating, date} ]
+
+/* ---------- UI helpers ---------- */
+const menuLinks = document.querySelectorAll('#menu a[data-section]');
+function showSection(id){
+  document.querySelectorAll('[data-section]').forEach(s => {
+    s.style.display = s.id===id ? '' : 'none';
+  });
+  menuLinks.forEach(a => a.classList.toggle('active', a.dataset.section===id));
+  // scroll to top of main
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+window.showSection = showSection;
+
+/* ---------- Auth modal controls ---------- */
+const authModal = document.getElementById('authModal');
+const btnLogin = document.getElementById('btn-login');
+const btnRegister = document.getElementById('btn-register');
+const greeting = document.getElementById('greeting');
+
+btnLogin.onclick = ()=>{ openAuth('login') }
+btnRegister.onclick = ()=>{ openAuth('register') }
+
+function openAuth(mode='login'){
+  authModal.style.display='flex';
+  toggleAuth(mode);
+}
+function closeAuth(){
+  authModal.style.display='none';
+}
+function toggleAuth(mode){
+  document.getElementById('authTitle').textContent = mode==='login' ? 'Login' : 'Register';
+  document.getElementById('loginForm').style.display = mode==='login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = mode==='register' ? 'block' : 'none';
+}
+
+/* ---------- Simple validation & user management ---------- */
+function hashPass(p){ // trivial hash for demo ONLY
+  let h=0; for(let i=0;i<p.length;i++) h=(h*31 + p.charCodeAt(i))|0; return h.toString();
+}
+
+document.getElementById('registerForm').addEventListener('submit', e=>{
+  e.preventDefault(); document.getElementById('regMsg').textContent='';
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('regPassword').value;
+  const conf = document.getElementById('regConfirm').value;
+
+  if(!name || !email || !pass){ document.getElementById('regMsg').textContent='Please fill required fields'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ document.getElementById('regMsg').textContent='Invalid email'; return; }
+  if(pass.length < 6){ document.getElementById('regMsg').textContent='Password must be at least 6 characters'; return; }
+  if(pass !== conf){ document.getElementById('regMsg').textContent='Passwords do not match'; return; }
+
+  const users = _ls('users');
+  if(users[email]){ document.getElementById('regMsg').textContent='An account with this email already exists'; return; }
+
+  users[email] = { name, email, passwordHash: hashPass(pass) };
+  _ls('users', users);
+  // initialize wishlist/orders
+  const wishlist = _ls('wishlist'); wishlist[email] = wishlist[email] || []; _ls('wishlist', wishlist);
+  const orders = _ls('orders'); orders[email] = orders[email] || []; _ls('orders', orders);
+
+  document.getElementById('regMsg').textContent='Registration successful — you are now logged in';
+  _ls('session', { user: email });
+  updateAuthUI();
+  setTimeout(closeAuth, 900);
+});
+
+document.getElementById('loginForm').addEventListener('submit', e=>{
+  e.preventDefault(); document.getElementById('loginMsg').textContent='';
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPassword').value;
+  const users = _ls('users');
+  if(!users[email] || users[email].passwordHash !== hashPass(pass)){
+    document.getElementById('loginMsg').textContent = 'Invalid credentials';
+    return;
+  }
+  _ls('session', { user: email });
+  document.getElementById('loginMsg').textContent = 'Login successful';
+  updateAuthUI();
+  setTimeout(closeAuth, 600);
+});
+
+function logout(){
+  _ls('session', { user: null });
+  updateAuthUI();
+}
+
+function updateAuthUI(){
+  const session = _ls('session');
+  const user = session && session.user;
+  if(user){
+    const users = _ls('users');
+    greeting.textContent = `Signed in as ${users[user].name || user}`;
+    btnLogin.textContent = 'Logout';
+    btnLogin.onclick = ()=>{ logout() };
+    btnRegister.style.display = 'none';
+    renderOrders(); renderWishlist();
+  } else {
+    greeting.textContent = 'Not signed in';
+    btnLogin.textContent = 'Login';
+    btnLogin.onclick = ()=> openAuth('login');
+    btnRegister.style.display = '';
+    btnRegister.onclick = ()=> openAuth('register');
+    document.getElementById('ordersContainer').innerHTML = `<div class="muted">Sign in to view your orders.</div>`;
+    document.getElementById('wishlistContainer').innerHTML = `<div class="muted">Sign in to view wishlist.</div>`;
+  }
+}
+
+/* ---------- Product rendering & actions ---------- */
+function renderProducts(filter=''){
+  const wrap = document.getElementById('productsList');
+  wrap.innerHTML = '';
+  SAMPLE_PRODUCTS.filter(p => p.title.toLowerCase().includes(filter.toLowerCase())).forEach(p=>{
+    const div = document.createElement('div'); div.className = 'product';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.title}">
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:start">
+          <div><strong>${p.title}</strong><div class="muted small">₹${p.price}</div></div>
+          <div class="small muted">ID: ${p.id}</div>
+        </div>
+        <div class="actions" style="margin-top:8px">
+          <button onclick="addToWishlist('${p.id}')">Add to Wishlist</button>
+          <button class="secondary" onclick="placeOrder('${p.id}')">Buy Now</button>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+window.renderProducts = renderProducts;
+
+function addToWishlist(productId){
+  const session = _ls('session'); if(!session.user){ openAuth('login'); return; }
+  const email = session.user;
+  const wishlist = _ls('wishlist') || {};
+  wishlist[email] = wishlist[email] || [];
+  if(!wishlist[email].includes(productId)) wishlist[email].push(productId);
+  _ls('wishlist', wishlist);
+  renderWishlist();
+  alert('Added to wishlist');
+}
+
+function placeOrder(productId){
+  const session = _ls('session'); if(!session.user){ openAuth('login'); return; }
+  const email = session.user;
+  const product = SAMPLE_PRODUCTS.find(p=>p.id===productId);
+  const order = { id: 'ord_' + Date.now(), items: [product], date: new Date().toISOString(), status: 'Processing', total: product.price };
+  const orders = _ls('orders') || {}; orders[email] = orders[email] || []; orders[email].push(order); _ls('orders', orders);
+  renderOrders();
+  alert('Order placed — check Orders page');
+}
+
+/* ---------- Render wishlist & orders ---------- */
+function renderWishlist(){
+  const session = _ls('session'); const wrap = document.getElementById('wishlistContainer');
+  if(!session.user){ wrap.innerHTML = `<div class="muted">Sign in to view wishlist.</div>`; return; }
+  const email = session.user; const wishlist = _ls('wishlist') || {}; const items = wishlist[email] || [];
+  if(items.length===0){ wrap.innerHTML = `<div class="muted">No items in wishlist</div>`; return; }
+  wrap.innerHTML = '';
+  items.forEach(pid=>{
+    const p = SAMPLE_PRODUCTS.find(x=>x.id===pid);
+    const div = document.createElement('div'); div.className='product';
+    div.innerHTML = `<img src="${p.img}" alt="${p.title}"><div style="flex:1"><strong>${p.title}</strong><div class="muted small">₹${p.price}</div><div class="actions" style="margin-top:8px"><button onclick="placeOrder('${p.id}')">Buy Now</button><button class="secondary" onclick="removeFromWishlist('${p.id}')">Remove</button></div></div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function removeFromWishlist(pid){
+  const session = _ls('session'); if(!session.user) return;
+  const email = session.user; const wishlist = _ls('wishlist') || {};
+  wishlist[email] = (wishlist[email] || []).filter(x=>x!==pid); _ls('wishlist', wishlist);
+  renderWishlist();
+}
+
+/* Orders */
+function renderOrders(){
+  const session = _ls('session'); const wrap = document.getElementById('ordersContainer');
+  if(!session.user){ wrap.innerHTML = `<div class="muted">Sign in to view your orders.</div>`; return; }
+  const email = session.user; const orders = _ls('orders') || {}; const list = orders[email] || [];
+  if(list.length===0){ wrap.innerHTML = `<div class="muted">You have no orders yet.</div>`; return; }
+  let html = `<table class="table"><thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody>`;
+  list.slice().reverse().forEach(o => {
+    html += `<tr><td>${o.id}</td><td>${new Date(o.date).toLocaleString()}</td><td>${o.items.map(i=>i.title).join(', ')}</td><td>₹${o.total}</td><td>${o.status}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+/* ---------- Reviews ---------- */
+function renderReviews(){
+  const list = _ls('reviews') || [];
+  const wrap = document.getElementById('reviewsList');
+  wrap.innerHTML = '';
+  if(list.length===0) { wrap.innerHTML = `<div class="muted">No reviews yet</div>`; return; }
+  list.slice().reverse().forEach(r=>{
+    const el = document.createElement('div'); el.style.marginBottom='8px';
+    el.innerHTML = `<div><strong>${r.author}</strong> <span class="muted small">• ${new Date(r.date).toLocaleString()}</span></div><div class="small">${'★'.repeat(r.rating)} ${r.text}</div>`;
+    wrap.appendChild(el);
+  });
+}
+
+document.getElementById('submitReview').addEventListener('click', e=>{
+  const session = _ls('session'); if(!session.user){ openAuth('login'); return; }
+  const txt = document.getElementById('reviewText').value.trim();
+  const rating = parseInt(document.getElementById('rating').value,10);
+  if(!txt){ alert('Write something before submitting'); return; }
+  const users = _ls('users'); const author = users[session.user].name || session.user;
+  const reviews = _ls('reviews') || [];
+  reviews.push({ author, text: txt, rating, date: new Date().toISOString() });
+  _ls('reviews', reviews);
+  document.getElementById('reviewText').value='';
+  renderReviews();
+});
+
+/* ---------- Contact & Support ---------- */
+document.getElementById('contactForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  document.getElementById('contactMsg').textContent = 'Message sent — we will contact you at ' + document.getElementById('cemail').value;
+  e.target.reset();
+});
+document.getElementById('supportForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const t = document.getElementById('issueType').value, d = document.getElementById('issueDesc').value.trim();
+  if(!d){ document.getElementById('supportMsg').textContent='Please describe the issue'; return; }
+  document.getElementById('supportMsg').textContent = 'Support ticket submitted. Reference #' + Math.floor(Math.random()*90000+10000);
+  e.target.reset();
+});
+
+/* ---------- Menu navigation handling ---------- */
+document.querySelectorAll('#menu a').forEach(a=>{
+  a.addEventListener('click', function(ev){
+    ev.preventDefault();
+    const sec = this.dataset.section; showSection(sec);
+  });
+});
+
+/* ---------- Initial rendering ---------- */
+renderProducts();
+renderReviews();
+updateAuthUI();
+renderOrders();
+renderWishlist();
+
+/* ---------- Small UX: close auth modal on outside click --------- */
+authModal.addEventListener('click', (ev)=>{
+  if(ev.target===authModal) closeAuth();
+});
+</script>
+</body>
+</html>
